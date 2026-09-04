@@ -24,6 +24,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { orderService } from "@/services/order.service";
 import { getErrorMessage } from "@/lib/api-client";
 import { formatDate, formatPrice, orderStatusLabel, toPersianDigits } from "@/lib/format";
+import { isDemoMode } from "@/lib/demo-mode";
 
 export default function AdminOrdersPage() {
   const [orderIdInput, setOrderIdInput] = useState("");
@@ -81,6 +82,7 @@ export default function AdminOrdersPage() {
         <AlertDescription>
           فهرست «سفارش‌های من» مخصوص هر کاربر است و برای ادمین در دسترس نیست. برای
           بررسی یک سفارش خاص، شناسه سفارش را در کادر زیر وارد کنید.
+          {isDemoMode() ? " در حالت دمو سفارش‌های نمونه ۱۰۰۱ و ۱۰۰۲ وجود دارند." : ""}
         </AlertDescription>
       </Alert>
 

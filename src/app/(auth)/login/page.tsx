@@ -13,6 +13,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/providers/auth-provider";
 import { getErrorMessage } from "@/lib/api-client";
+import { PageLoader } from "@/components/shared/page-loader";
+import {
+  DEMO_ADMIN_USER,
+  DEMO_PASSWORD,
+  DEMO_USER_NAME,
+  isDemoMode,
+} from "@/lib/demo-mode";
 
 const loginSchema = z.object({
   UserName: z.string().trim().min(3, "نام کاربری را وارد کنید"),
@@ -24,9 +31,10 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login } = useAuth();
+  const { login, enterDemoAdmin } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [demoAdminLoading, setDemoAdminLoading] = useState(false);
 
   const {
     register,
@@ -42,7 +50,10 @@ function LoginForm() {
     try {
       await login(values);
       toast.success("خوش آمدید!");
-      router.push(searchParams.get("redirect") || "/");
+      const isAdminName = ["admin", "amirhassan"].includes(
+        values.UserName.trim().toLowerCase(),
+      );
+      router.push(searchParams.get("redirect") || (isAdminName ? "/admin" : "/"));
     } catch (error) {
       const message = getErrorMessage(error, "ورود ناموفق بود");
       setServerError(message);
@@ -68,6 +79,18 @@ function LoginForm() {
             <p className="mt-1 text-sm text-slate-500">
               خوشحالیم که دوباره برگشتید
             </p>
+            {isDemoMode() && (
+              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-6 text-amber-900">
+                حالت دمو: ادمین{" "}
+                <span dir="ltr" className="font-mono">
+                  {DEMO_ADMIN_USER} / {DEMO_PASSWORD}
+                </span>
+                {" "}یا خریدار{" "}
+                <span dir="ltr" className="font-mono">
+                  {DEMO_USER_NAME} / {DEMO_PASSWORD}
+                </span>
+              </p>
+            )}
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -128,10 +151,27 @@ function LoginForm() {
               type="submit"
               size="lg"
               className="w-full rounded-xl"
-              disabled={isSubmitting}
+              disabled={isSubmitting || demoAdminLoading}
             >
               {isSubmitting ? "در حال ورود..." : "ورود"}
             </Button>
+            {isDemoMode() && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="w-full rounded-xl"
+                disabled={demoAdminLoading || isSubmitting}
+                onClick={() => {
+                  setDemoAdminLoading(true);
+                  enterDemoAdmin();
+                  toast.success("وارد پنل ادمین دمو شدید");
+                  router.push("/admin");
+                }}
+              >
+                ورود مستقیم به پنل ادمین
+              </Button>
+            )}
           </form>
 
           <p className="mt-6 text-center text-sm text-slate-500">
@@ -148,7 +188,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageLoader fullScreen />}>
       <LoginForm />
     </Suspense>
   );

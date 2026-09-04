@@ -11,9 +11,36 @@ import {
   setTokens,
 } from "@/lib/auth-storage";
 import { getApiBaseUrl } from "@/lib/format";
+import { isDemoMode, isForcedDemoMode, markLiveApiUnreachable } from "@/lib/demo-mode";
+import { demoAxiosAdapter } from "@/lib/demo/adapter";
 import type { AuthTokenResult, GenericOperationResult } from "@/types/api";
 
-type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+type RetriableConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+  _demoRetry?: boolean;
+};
+
+function activateDemoAdapter() {
+  markLiveApiUnreachable();
+  apiClient.defaults.adapter = demoAxiosAdapter;
+}
+
+function isLiveApiUnreachable(error: AxiosError): boolean {
+  if (!error.response) return true;
+  const status = error.response.status;
+  if (status === 502 || status === 503 || status === 504) return true;
+  if (status === 500) {
+    const data = error.response.data;
+    if (typeof data === "string") {
+      return (
+        data.includes("ECONNREFUSED") ||
+        data.includes("Failed to proxy") ||
+        !data.trim().startsWith("{")
+      );
+    }
+  }
+  return false;
+}
 
 /** C# DTO fields that are intentionally camelCase / mixed and must stay as-is */
 const PRESERVE_KEYS = new Set([
@@ -83,6 +110,7 @@ export const apiClient: AxiosInstance = axios.create({
     Accept: "application/json",
   },
   timeout: 30000,
+  ...(isDemoMode() ? { adapter: demoAxiosAdapter } : {}),
 });
 
 apiClient.interceptors.request.use((config) => {
@@ -126,11 +154,27 @@ apiClient.interceptors.response.use(
     }
 
     const original = error.config as RetriableConfig | undefined;
+    if (
+      original &&
+      !original._demoRetry &&
+      !isForcedDemoMode() &&
+      isLiveApiUnreachable(error)
+    ) {
+      activateDemoAdapter();
+      original._demoRetry = true;
+      original.adapter = demoAxiosAdapter;
+      return apiClient(original);
+    }
+
     if (!original || error.response?.status !== 401 || original._retry) {
       return Promise.reject(error);
     }
 
     if (original.url?.includes("/api/Authentication/")) {
+      return Promise.reject(error);
+    }
+
+    if (isDemoMode() || getAccessToken()?.startsWith("demo-access-")) {
       return Promise.reject(error);
     }
 
@@ -178,6 +222,11 @@ const KNOWN_ERROR_MESSAGES: Record<string, string> = {
   "not enough stock": "موجودی کافی نیست.",
   "product not found": "محصول یافت نشد.",
   "invalid quantity": "تعداد نامعتبر است.",
+  Exception_Occured: "خطای داخلی هنگام ثبت سفارش رخ داد. دوباره تلاش کنید.",
+  "An unexpected error occurred.":
+    "خطای داخلی هنگام ثبت سفارش رخ داد. دوباره تلاش کنید.",
+  "An unexpected error occurred while saving the order.":
+    "خطای داخلی هنگام ثبت سفارش رخ داد. دوباره تلاش کنید.",
 };
 
 function translateKnownError(value?: string | null): string | null {
@@ -204,11 +253,13 @@ export function fromOperationResult(
   if (!result) return fallback;
 
   const fromCode = translateKnownError(result.ErrorCode);
-  if (fromCode) return fromCode;
+  if (fromCode && result.ErrorCode !== "Exception_Occured") return fromCode;
 
   if (result.Errors?.length) {
     return result.Errors.map((item) => translateKnownError(item) ?? item).join("، ");
   }
+
+  if (fromCode) return fromCode;
 
   const fromMessage = translateKnownError(result.Message);
   if (fromMessage) return fromMessage;

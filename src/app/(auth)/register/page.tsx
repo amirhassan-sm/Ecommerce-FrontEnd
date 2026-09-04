@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/providers/auth-provider";
 import { getErrorMessage } from "@/lib/api-client";
+import { PageLoader } from "@/components/shared/page-loader";
 
 const registerSchema = z
   .object({
@@ -198,7 +199,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageLoader fullScreen />}>
       <RegisterForm />
     </Suspense>
   );

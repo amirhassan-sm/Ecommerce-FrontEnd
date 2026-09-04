@@ -13,6 +13,7 @@ import {
 } from "@/components/products/product-card";
 import { categoryService } from "@/services/category.service";
 import { productService } from "@/services/product.service";
+import { getDemoHomeData } from "@/lib/demo/catalog";
 
 export const metadata: Metadata = {
   title: "خانه",
@@ -21,20 +22,28 @@ export const metadata: Metadata = {
 
 async function getHomeData() {
   try {
-    const [categories, newest, products] = await Promise.all([
-      categoryService.getLevel1(),
-      productService.search({ PageIndex: 0, pageSize: 8 }),
-      productService.search({ PageIndex: 0, pageSize: 8 }),
+    const [categories, newest, products] = await Promise.race([
+      Promise.all([
+        categoryService.getLevel1(),
+        productService.search({ PageIndex: 0, pageSize: 8 }),
+        productService.search({ PageIndex: 0, pageSize: 8 }),
+      ]),
+      new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error("api-timeout")), 2500);
+      }),
     ]);
 
-    return {
+    const data = {
       categories: categories.Item ?? [],
       newest: newest.ListItems ?? [],
       bestselling: products.ListItems ?? [],
     };
+    if (data.categories.length || data.newest.length) return data;
   } catch {
-    return { categories: [], newest: [], bestselling: [] };
+    // live API is down — use the last captured snapshot
   }
+
+  return getDemoHomeData();
 }
 
 export default async function HomePage() {

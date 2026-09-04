@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
+    "demo:snapshot": "node scripts/snapshot-demo.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

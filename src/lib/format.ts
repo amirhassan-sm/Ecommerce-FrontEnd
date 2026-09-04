@@ -42,7 +42,15 @@ export function formatDate(value: string): string {
 
 export function resolveMediaUrl(path?: string | null): string {
   if (!path) return "/placeholder-product.svg";
-  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  if (
+    path.startsWith("http://") ||
+    path.startsWith("https://") ||
+    path.startsWith("data:") ||
+    path.startsWith("/demo/") ||
+    path.startsWith("/placeholder")
+  ) {
+    return path;
+  }
   const base = getMediaBaseUrl().replace(/\/$/, "");
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
@@ -55,8 +63,9 @@ export function orderStatusLabel(status: string): string {
   return map[status] ?? status;
 }
 
-export function isAdminRole(roles?: Array<string | null | undefined> | null): boolean {
-  return Boolean(
-    roles?.some((role) => typeof role === "string" && role.toLowerCase() === "admin"),
+export function isAdminRole(roles?: Array<string | null | undefined> | string | null): boolean {
+  const list = Array.isArray(roles) ? roles : roles ? [roles] : [];
+  return list.some(
+    (role) => typeof role === "string" && role.toLowerCase().includes("admin"),
   );
 }

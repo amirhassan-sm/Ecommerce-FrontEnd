@@ -97,3 +97,46 @@
     @apply mx-auto w-full max-w-7xl px-4 md:px-6;
   }
 }
+
+@keyframes page-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes page-loader-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+@keyframes page-loader-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+}
+
+.page-loader-ring {
+  animation: page-loader-spin 0.9s linear infinite;
+}
+
+.page-loader-pulse {
+  animation: page-loader-pulse 1.6s ease-in-out infinite;
+}
+
+.page-loader-dot {
+  animation: page-loader-dot 1.05s ease-in-out infinite;
+}

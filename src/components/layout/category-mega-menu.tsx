@@ -63,11 +63,11 @@ export function CategoryMegaMenu({ levels }: { levels: CategoryUpdateModel[] }) 
 
   return (
     <nav
-      className="relative hidden min-w-0 flex-1 items-center lg:flex"
+      className="relative hidden w-full min-w-0 items-center lg:flex"
       aria-label="دسته‌بندی‌ها"
       onMouseLeave={() => setOpenId(null)}
     >
-      <div className="flex items-center gap-0.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-full items-center gap-0.5 overflow-x-auto py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {levels.map((cat) => {
           const isOpen = openId === cat.CategoryId;
           return (

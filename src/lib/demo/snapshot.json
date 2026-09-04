@@ -1,0 +1,269 @@
+{
+  "capturedAt": "2026-09-04T19:31:05.566Z",
+  "categories": [
+    {
+      "CategoryId": 2006,
+      "CategoryName": "لبتاب ها",
+      "CategoryDescription": "labtops level 1 category",
+      "ParentId": null,
+      "LineAge": "2006,",
+      "Depth": 1,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2007,
+      "CategoryName": "خانه ها",
+      "CategoryDescription": "house level one category",
+      "ParentId": null,
+      "LineAge": "2007,",
+      "Depth": 1,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2008,
+      "CategoryName": "حیوانات",
+      "CategoryDescription": "animals level one category",
+      "ParentId": null,
+      "LineAge": "2008,",
+      "Depth": 1,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2009,
+      "CategoryName": "ماشین ها",
+      "CategoryDescription": "cars level one category",
+      "ParentId": null,
+      "LineAge": "2009,",
+      "Depth": 1,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2010,
+      "CategoryName": "تلفن همراه",
+      "CategoryDescription": "phones level ne category",
+      "ParentId": null,
+      "LineAge": "2010,",
+      "Depth": 1,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2013,
+      "CategoryName": "sumsoung",
+      "CategoryDescription": "sumsoung",
+      "ParentId": 2006,
+      "LineAge": "2006,2013,",
+      "Depth": 2,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2012,
+      "CategoryName": "asus",
+      "CategoryDescription": "asus",
+      "ParentId": 2006,
+      "LineAge": "2006,2012,",
+      "Depth": 2,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2011,
+      "CategoryName": "lenovo",
+      "CategoryDescription": "lenovo",
+      "ParentId": 2006,
+      "LineAge": "2006,2011,",
+      "Depth": 2,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2017,
+      "CategoryName": "ویلا",
+      "CategoryDescription": "vila",
+      "ParentId": 2007,
+      "LineAge": "2007,2017,",
+      "Depth": 2,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2019,
+      "CategoryName": "afswf",
+      "CategoryDescription": "wfwf",
+      "ParentId": 2013,
+      "LineAge": "2006,2013,2019,",
+      "Depth": 3,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2016,
+      "CategoryName": "legion",
+      "CategoryDescription": "legion",
+      "ParentId": 2011,
+      "LineAge": "2006,2011,2016,",
+      "Depth": 3,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2015,
+      "CategoryName": "ideapad 320",
+      "CategoryDescription": "ideapad",
+      "ParentId": 2011,
+      "LineAge": "2006,2011,2015,",
+      "Depth": 3,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2014,
+      "CategoryName": "lenovo loq2023",
+      "CategoryDescription": "loq",
+      "ParentId": 2011,
+      "LineAge": "2006,2011,2014,",
+      "Depth": 3,
+      "Slug": ""
+    },
+    {
+      "CategoryId": 2018,
+      "CategoryName": "پنت هوس",
+      "CategoryDescription": "پنت هوس",
+      "ParentId": 2017,
+      "LineAge": "2007,2017,2018,",
+      "Depth": 3,
+      "Slug": ""
+    }
+  ],
+  "products": [
+    {
+      "ProductId": 8,
+      "CategoryId": 2014,
+      "ProductName": "loq",
+      "ProductDescription": "erqflq;elr",
+      "BasePrice": 10000,
+      "Introduction": "wfwkfnwf",
+      "ExtraData": "",
+      "BodyExtraData": "",
+      "Slug": "",
+      "PageTitle": "",
+      "MetaTag": "",
+      "MetaDescription": "",
+      "AvailableProductCount": 120
+    }
+  ],
+  "features": [
+    {
+      "FeatureId": 8,
+      "FeatureName": "متراژ",
+      "FeatureDescription": "متراژ"
+    },
+    {
+      "FeatureId": 7,
+      "FeatureName": "power",
+      "FeatureDescription": "power"
+    },
+    {
+      "FeatureId": 6,
+      "FeatureName": "graphic",
+      "FeatureDescription": "graphic"
+    },
+    {
+      "FeatureId": 5,
+      "FeatureName": "rom",
+      "FeatureDescription": "rom"
+    },
+    {
+      "FeatureId": 4,
+      "FeatureName": "cpu",
+      "FeatureDescription": "cpu"
+    },
+    {
+      "FeatureId": 3,
+      "FeatureName": "ram",
+      "FeatureDescription": "ram"
+    }
+  ],
+  "categoryFeatures": [],
+  "productFeatures": [
+    {
+      "ProductFeatureId": 11,
+      "FeatureId": 5,
+      "ProductId": 8,
+      "FeatureName": "rom",
+      "Value": "16"
+    },
+    {
+      "ProductFeatureId": 12,
+      "FeatureId": 4,
+      "ProductId": 8,
+      "FeatureName": "cpu",
+      "Value": "core i5"
+    },
+    {
+      "ProductFeatureId": 13,
+      "FeatureId": 6,
+      "ProductId": 8,
+      "FeatureName": "graphic",
+      "Value": "rtx 4050"
+    },
+    {
+      "ProductFeatureId": 14,
+      "FeatureId": 7,
+      "ProductId": 8,
+      "FeatureName": "power",
+      "Value": ""
+    }
+  ],
+  "media": [
+    {
+      "ProductMediaId": 20,
+      "ProductId": 8,
+      "DisplayOrder": 1,
+      "MediaTypeId": 1,
+      "Url": "/demo/8-20.jpg",
+      "fileSize": 7169,
+      "UploadingUserName": "amirhassan",
+      "IsConfirmed": true,
+      "ConfirmByUserName": "amirhassan",
+      "FileName": "8-20.jpg"
+    },
+    {
+      "ProductMediaId": 21,
+      "ProductId": 8,
+      "DisplayOrder": 2,
+      "MediaTypeId": 1,
+      "Url": "/demo/8-21.jpg",
+      "fileSize": 17834,
+      "UploadingUserName": "amirhassan",
+      "IsConfirmed": true,
+      "ConfirmByUserName": "amirhassan",
+      "FileName": "8-21.jpg"
+    },
+    {
+      "ProductMediaId": 22,
+      "ProductId": 8,
+      "DisplayOrder": 3,
+      "MediaTypeId": 1,
+      "Url": "/demo/8-22.jpg",
+      "fileSize": 33329,
+      "UploadingUserName": "amirhassan",
+      "IsConfirmed": true,
+      "ConfirmByUserName": "amirhassan",
+      "FileName": "8-22.jpg"
+    },
+    {
+      "ProductMediaId": 23,
+      "ProductId": 8,
+      "DisplayOrder": 1,
+      "MediaTypeId": 2,
+      "Url": "/demo/8-23.mp4",
+      "fileSize": 2848208,
+      "UploadingUserName": "amirhassan",
+      "IsConfirmed": true,
+      "ConfirmByUserName": "amirhassan",
+      "FileName": "8-23.mp4"
+    }
+  ],
+  "nextIds": {
+    "category": 2020,
+    "product": 20,
+    "feature": 10,
+    "categoryFeature": 10,
+    "productFeature": 20,
+    "media": 24
+  }
+}

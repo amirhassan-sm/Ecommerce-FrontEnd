@@ -3,7 +3,8 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageLoader } from "@/components/shared/page-loader";
+import { isDemoMode } from "@/lib/demo-mode";
 
 interface Props {
   children: ReactNode;
@@ -11,11 +12,15 @@ interface Props {
 }
 
 export function ProtectedRoute({ children, requireAdmin = false }: Props) {
-  const { isAuthenticated, isAdmin, isLoading } = useAuth();
+  const { isAuthenticated, isAdmin, isLoading, enterDemoAdmin } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (isLoading) return;
+    if (requireAdmin && isDemoMode() && !isAdmin) {
+      enterDemoAdmin();
+      return;
+    }
     if (!isAuthenticated) {
       router.replace("/login");
       return;
@@ -23,14 +28,15 @@ export function ProtectedRoute({ children, requireAdmin = false }: Props) {
     if (requireAdmin && !isAdmin) {
       router.replace("/");
     }
-  }, [isAuthenticated, isAdmin, isLoading, requireAdmin, router]);
+  }, [isAuthenticated, isAdmin, isLoading, requireAdmin, router, enterDemoAdmin]);
 
   if (isLoading) {
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-8">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-64 w-full" />
-      </div>
+      <PageLoader
+        fullScreen={requireAdmin}
+        title={requireAdmin ? "پنل مدیریت" : "فروشگاه من"}
+        description="در حال بررسی دسترسی شما..."
+      />
     );
   }
 

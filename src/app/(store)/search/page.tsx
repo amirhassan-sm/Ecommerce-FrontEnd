@@ -4,6 +4,7 @@ import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
+import { PageLoader } from "@/components/shared/page-loader";
 
 function SearchRedirect() {
   const router = useRouter();
@@ -40,13 +41,7 @@ function SearchRedirect() {
 
 export default function SearchPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="container-page flex min-h-[60vh] items-center justify-center py-16">
-          <div className="size-10 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" />
-        </div>
-      }
-    >
+    <Suspense fallback={<PageLoader description="در حال آماده‌سازی جستجو..." />}>
       <SearchRedirect />
     </Suspense>
   );

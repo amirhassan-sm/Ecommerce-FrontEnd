@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetailsView } from "@/features/catalog/product-details-view";
 import { productService } from "@/services/product.service";
+import { isDemoMode } from "@/lib/demo-mode";
+import { hasCapturedCatalog } from "@/lib/demo/catalog";
 
 interface ProductPageProps {
   params: Promise<{ id: string }>;
@@ -42,6 +44,10 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
   const { id } = await params;
   const productId = Number(id);
   if (!Number.isFinite(productId) || productId <= 0) notFound();
+
+  if (isDemoMode() || hasCapturedCatalog()) {
+    return <ProductDetailsView productId={productId} />;
+  }
 
   const product = await getProduct(productId);
   if (!product) notFound();

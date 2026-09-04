@@ -16,6 +16,14 @@ import { profileFromAccessToken } from "@/lib/jwt-profile";
 import { authService } from "@/services/auth.service";
 import { userService } from "@/services/user.service";
 import type { LoginDto, RegisterDto, UserProfileDto } from "@/types/api";
+import {
+  DEMO_GUEST_KEY,
+  demoAccessToken,
+  demoRefreshToken,
+  isDemoMode,
+  userIdFromDemoToken,
+} from "@/lib/demo-mode";
+import { getDemoUserProfile } from "@/lib/demo/store";
 
 interface AuthContextValue {
   user: UserProfileDto | null;
@@ -26,6 +34,7 @@ interface AuthContextValue {
   register: (payload: RegisterDto) => Promise<void>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
+  enterDemoAdmin: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -37,6 +46,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     clearTokens();
     setUser(null);
+    if (isDemoMode() && typeof window !== "undefined") {
+      localStorage.setItem(DEMO_GUEST_KEY, "1");
+    }
+  }, []);
+
+  const profileFromDemoToken = useCallback((token: string | null) => {
+    const userId = userIdFromDemoToken(token);
+    return userId ? getDemoUserProfile(userId) : getDemoUserProfile(1);
+  }, []);
+
+  const enterDemoAdmin = useCallback(() => {
+    if (!isDemoMode()) return;
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(DEMO_GUEST_KEY);
+    }
+    setTokens(demoAccessToken(1), demoRefreshToken(1));
+    const profile = getDemoUserProfile(1);
+    if (profile) setUser(profile);
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -50,20 +77,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const profile = await userService.getMe();
       setUser(profile);
     } catch {
-      const fallback = profileFromAccessToken(token);
+      const fallback = isDemoMode()
+        ? profileFromDemoToken(token)
+        : profileFromAccessToken(token);
       if (fallback) setUser(fallback);
       else {
         clearTokens();
         setUser(null);
       }
     }
-  }, []);
+  }, [profileFromDemoToken]);
 
   useEffect(() => {
     let mounted = true;
 
     async function bootstrap() {
       try {
+        if (isDemoMode() && typeof window !== "undefined") {
+          const guest = localStorage.getItem(DEMO_GUEST_KEY) === "1";
+          if (!getAccessToken() && !guest) {
+            setTokens(demoAccessToken(1), demoRefreshToken(1));
+          }
+        }
+
         const token = getAccessToken();
         if (!token) return;
 
@@ -71,7 +107,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const profile = await userService.getMe();
           if (mounted) setUser(profile);
         } catch {
-          const fallback = profileFromAccessToken(token);
+          const fallback = isDemoMode()
+            ? profileFromDemoToken(token)
+            : profileFromAccessToken(token);
           if (mounted) setUser(fallback);
           if (!fallback) clearTokens();
         }
@@ -91,6 +129,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logout]);
 
   const login = useCallback(async (payload: LoginDto) => {
+    const demoAdminNames = new Set(["admin", "amirhassan"]);
+    if (isDemoMode() && demoAdminNames.has(payload.UserName.trim().toLowerCase())) {
+      enterDemoAdmin();
+      return;
+    }
+
     try {
       const result = await authService.login(payload);
       const accessToken = result.Item?.AccessToken;
@@ -102,12 +146,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setTokens(accessToken, refreshToken);
+      if (isDemoMode() && typeof window !== "undefined") {
+        localStorage.removeItem(DEMO_GUEST_KEY);
+      }
 
       try {
         const profile = await userService.getMe();
         setUser(profile);
       } catch {
-        const fallback = profileFromAccessToken(accessToken);
+        const fallback = isDemoMode()
+          ? profileFromDemoToken(accessToken)
+          : profileFromAccessToken(accessToken);
         if (!fallback) {
           throw new Error(
             "ورود موفق بود ولی پروفایل کاربر دریافت نشد. API را از Visual Studio ری‌استارت کنید.",
@@ -118,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       throw new Error(getErrorMessage(error, "ورود ناموفق بود"));
     }
-  }, []);
+  }, [enterDemoAdmin, profileFromDemoToken]);
 
   const register = useCallback(async (payload: RegisterDto) => {
     try {
@@ -132,12 +181,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setTokens(accessToken, refreshToken);
+      if (isDemoMode() && typeof window !== "undefined") {
+        localStorage.removeItem(DEMO_GUEST_KEY);
+      }
 
       try {
         const profile = await userService.getMe();
         setUser(profile);
       } catch {
-        const fallback = profileFromAccessToken(accessToken);
+        const fallback = isDemoMode()
+          ? profileFromDemoToken(accessToken)
+          : profileFromAccessToken(accessToken);
         if (!fallback) {
           throw new Error(
             "ثبت‌نام موفق بود ولی پروفایل کاربر دریافت نشد. API را ری‌استارت کنید.",
@@ -160,8 +214,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       refreshProfile,
+      enterDemoAdmin,
     }),
-    [user, isLoading, login, register, logout, refreshProfile],
+    [user, isLoading, login, register, logout, refreshProfile, enterDemoAdmin],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
