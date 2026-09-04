@@ -264,6 +264,9 @@
     "feature": 10,
     "categoryFeature": 10,
     "productFeature": 20,
-    "media": 24
+    "media": 24,
+    "user": 10,
+    "role": 10,
+    "order": 1002
   }
 }

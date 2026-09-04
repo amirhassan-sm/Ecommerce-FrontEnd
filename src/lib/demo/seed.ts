@@ -58,7 +58,7 @@ function category(
 }
 
 function applyLiveSnapshot(base: DemoState): DemoState {
-  const live = snapshot as Partial<DemoState> & { capturedAt?: string };
+  const live = snapshot as unknown as Partial<DemoState> & { capturedAt?: string };
   if (!live.products?.length) return base;
 
   const products = live.products;

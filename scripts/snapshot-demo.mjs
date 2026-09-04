@@ -335,6 +335,9 @@ async function main() {
         20,
       ),
       media: nextAfter(localMedia.map((item) => item.ProductMediaId), 20),
+      user: 10,
+      role: 10,
+      order: 1002,
     },
   };
 
